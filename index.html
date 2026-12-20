@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>曆法推演臺 · Chinese Calendar Bench</title>
+<meta name="description" content="Chinese calendars from 1401 BC to AD 2200, worked out by rule. Look up a date by era name or sexagenary day, change the constants of fifty official calendars and recompute the year, search for the years that fit a dated inscription, and compare calendars side by side. 前1401年至2200年的曆日可查、可改、可反推：五十部曆法任選，歲實、朔策、歲首、置閏法都能調整。">
+<meta property="og:title" content="曆法推演臺 · Chinese Calendar Bench">
+<meta property="og:description" content="Look up any date from 1401 BC to AD 2200, change the constants of fifty Chinese calendars and recompute the year, or find the years that fit a dated inscription. 五十部曆法，法數可改，年曆重推。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://koprophagos.neocities.org/chinese-calendar">
+<meta property="og:image" content="https://raw.githubusercontent.com/Skatophagos/chinese-calendar/main/chinese-calendar-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The first months of 104 BC, the year of the Taichu calendar reform, laid out as a Chinese almanac with sexagenary days, beside the page title in Chinese and English">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://koprophagos.neocities.org/chinese-calendar">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600&family=Noto+Serif+TC:wght@500;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1520);--ink:light-dark(#15171c,#e8eaef);--dim:light-dark(#59606d,#a3abba);--line:light-dark(#c3c9d4,#36404f);--band:light-dark(#1b3a70,#142c56);--on:#fff;--soft:light-dark(#eef1f7,#182133);--red:light-dark(#b9231a,#ff7a68);--mark:light-dark(#ffd84d,#7a5f00);--diff:light-dark(#ffe3de,#4a1c18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.gz,.slip{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.2;margin:0 0 6px;font-weight:900}h3{font-size:19px;margin:26px 0 8px;font-weight:900}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:3px;min-height:40px;padding:4px 10px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:currentColor}:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+[hidden]{display:none!important}.scroll{overflow-x:auto}.dim{color:var(--dim)}.small{font-size:14px}.red{color:var(--red)}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,2.5vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:var(--on);padding-block:18px 0}
+header .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:start}
+.slip{grid-row:1/4;background:#fff;color:#15171c;border:1px solid #15171c;outline:3px double #15171c;outline-offset:-7px;padding:15px 12px;margin:0 0 16px;writing-mode:vertical-rl;font-size:27px;line-height:1.15;letter-spacing:.06em;font-weight:900}
+:root[lang=en] header .wrap{grid-template-columns:minmax(0,1fr)}:root[lang=en] .slip{letter-spacing:0;writing-mode:horizontal-tb;grid-row:auto;justify-self:start;margin:0;font-size:22px;padding:10px 16px}:root[lang=en] nav{grid-column:1}
+header form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header form input{flex:1 1 260px;font-size:18px;min-height:46px;background:#fff;color:#15171c;border-color:#fff}
+header form button,.lang{background:transparent;color:#fff;border-color:#ffffff88;min-height:46px}
+header .hint{font-size:14px;color:#d5def0;margin:0;max-width:none}header .hint button{background:none;border:0;padding:0 2px;min-height:28px;text-decoration:underline;text-underline-offset:3px;color:#fff}
+nav{display:flex;gap:2px;overflow-x:auto;grid-column:2}nav a{flex:none;padding:11px 14px;color:#fff;text-decoration:none;border-radius:4px 4px 0 0;font-weight:600}nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-block:22px 60px}
+.msg{background:var(--mark);padding:8px 12px;border-radius:3px;margin:0 0 14px;max-width:none}
+@media(max-width:640px){header .wrap{grid-template-columns:minmax(0,1fr)}.slip{writing-mode:horizontal-tb;grid-row:auto;justify-self:start;margin:0;font-size:22px;padding:10px 16px}nav{grid-column:1}nav a{padding:11px 7.5px}}
+</style>
+<header><div class="wrap">
+<h1 class="slip" data-en="Chinese calendar bench">曆法推演臺</h1>
+<form id="qf"><input id="q" aria-label="日期" autocomplete="off" placeholder="貞觀元年三月乙巳"><button data-en="Look up">查</button><button type="button" class="lang" id="lang">English</button></form>
+<p class="hint" id="ex"></p>
+<nav id="nav" aria-label="頁面">
+<a href="#year" data-en="Year">年曆</a><a href="#bench" data-en="Bench">推演臺</a><a href="#find" data-en="Find a year">考年</a><a href="#compare" data-en="Compare">諸曆對照</a><a href="#book" data-en="Checked against the books">核書</a><a href="#about" data-en="Notes">說明</a>
+</nav></div></header>
+<main class="wrap">
+<p class="msg" id="msg" role="status" hidden></p>
+<p id="loading" data-en="Loading the sky tables and 4,200 year tables…">正在載入天象表與四千多年的朔閏表……</p>
+
+<style>
+.yh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-bottom:10px}.yh>div:first-child{flex:1 1 380px}
+.step{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.step input{width:104px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.chips button{min-height:34px;padding:2px 10px;font-size:15px}.chips button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+table{border-collapse:collapse}
+.alm{font-size:13px;line-height:1.25;width:100%;min-width:1010px;table-layout:fixed}
+.alm th,.alm td{border:1px solid var(--line);padding:0;text-align:center;vertical-align:top}
+.alm thead th{font-weight:400;color:var(--dim);padding:3px 0;font-size:13px}
+.alm .m{width:86px;padding:6px 4px;position:sticky;left:0;background:var(--bg);z-index:1;vertical-align:middle;font-size:15px}
+.alm .m b{display:block;font-family:"Noto Serif TC",serif;font-weight:900}.alm .m span{font-size:13px;color:var(--dim)}
+.alm .q{width:132px;text-align:left;padding:5px 6px;vertical-align:middle;font-size:13px}
+.alm td button{all:unset;display:block;box-sizing:border-box;width:100%;padding:4px 0 9px;cursor:pointer;position:relative}
+.alm td button:focus-visible{outline:3px solid var(--mark)}.alm td button:hover{background:var(--soft)}
+.alm .gz{font-size:15px;line-height:1.1;font-weight:500;display:block}.alm .d{font-size:13px;color:var(--dim)}.alm .d.j{color:var(--ink);font-weight:600}
+.alm td.s .gz{color:var(--red);font-weight:900}.alm td.z .gz{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:2px}
+.alm td.on button{background:var(--mark)}.alm tr.df .m,.alm tr.df td.s{background:var(--diff)}
+.alm i{position:absolute;bottom:2px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--ink)}.alm i.f{background:var(--bg);border:1.5px solid var(--ink)}
+.key{font-size:14px;color:var(--dim);margin:8px 0 0;max-width:none}.key i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin:0 3px 0 10px}.key i.f{background:var(--bg);border:1.5px solid var(--ink)}
+.day{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;margin-top:20px;background:var(--soft);padding:18px;border-radius:3px}
+.day .big{font:900 54px/1 "Noto Serif TC",serif;writing-mode:vertical-rl}.day dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0}.day dt{color:var(--dim)}.day dd{margin:0}
+.same{columns:3 260px;margin:10px 0 0;padding:0;list-style:none;font-size:15px}.same li{break-inside:avoid}.same button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+</style>
+<section id="v-year" hidden><div class="yh"><div><h2 id="yt"></h2><div class="dim" id="ys"></div></div><div class="step"><button id="yp" aria-label="前一年">‹</button><input id="yi" aria-label="公元年"><button id="yn" aria-label="後一年">›</button></div></div>
+<div class="chips" id="yr"></div><div class="scroll" id="ytab"></div><p class="key" id="ykey"></p><div id="yday"></div></section>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 22px;align-items:end;background:var(--soft);padding:16px;border-radius:3px;margin-bottom:22px}
+.ctl label{display:grid;gap:2px;font-size:14px;color:var(--dim)}.ctl label>*{color:var(--ink);font-size:16px}.ctl input[type=range]{padding:0;min-height:26px;width:100%;accent-color:var(--band)}.ctl .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctl select,.ctl input{width:100%}
+.sum{display:flex;flex-wrap:wrap;gap:6px 26px;margin:6px 0 14px}.sum b{font:900 30px/1.1 "Noto Serif TC",serif;display:block}
+.steps{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:15px;max-width:860px}.steps dt{color:var(--dim)}.steps dd{margin:0;overflow-wrap:anywhere}
+#drift{width:100%;height:270px;display:block}#drift text{font-size:13px;fill:var(--ink)}
+</style>
+<section id="v-bench" hidden><h2 data-en="Change the rules, recompute the year">改動法數，重推一年</h2>
+<p data-en="Pick an official calendar, then change its year length, month length, epoch, first month or leap rule. The table, the comparison and the long-run drift all follow.">選一部曆法，再改它的歲實、朔策、曆元、歲首或置閏法。下面的年曆、比對與長期誤差都會跟著重算。</p>
+<div class="bench"><div class="ctl" id="ctl"></div><div><div class="yh"><div><h3 id="bt" style="margin:0"></h3></div><div class="step"><button id="bp" aria-label="前一年">‹</button><input id="bi" aria-label="公元年"><button id="bn" aria-label="後一年">›</button></div></div>
+<div class="step" style="margin-bottom:8px"><span data-en="Compare with">對照</span><select id="bv" aria-label="對照"></select></div><div class="sum" id="bs"></div><div class="scroll" id="btab"></div></div></div>
+<h3 data-en="How the year was worked out">推步過程</h3><dl class="steps" id="steps"></dl>
+<h3 data-en="How far the calendar runs from the sky">與天象相差多少</h3><p class="small dim" data-en="Calendar minus sky, in days. Above the line the calendar is late, below it early. The shaded span is when the calendar was in use.">曆法減天象，單位為日。線上為後天，線下為先天；有底色的一段是行用年代。</p><svg id="drift" role="img" aria-label="drift"></svg>
+<h3 data-en="Score it over a range of years">一次比對多年</h3><div class="step"><select id="rr" aria-label="朝代"></select><input id="ra" aria-label="起"><span>–</span><input id="rb" aria-label="止"><button id="rg" data-en="Score">比對</button></div><div id="rs" style="margin-top:10px"></div>
+</section>
+
+<style>
+.cond{display:grid;gap:8px;margin:10px 0}.cond>div{display:flex;flex-wrap:wrap;gap:8px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:10px}.cond label{display:grid;font-size:14px;color:var(--dim)}.cond label>*{color:var(--ink);font-size:16px}.cond input{width:74px}
+.res{border-top:2px solid var(--ink);margin-top:14px}.res>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;border-bottom:1px solid var(--line);padding:8px 0}.res button{all:unset;cursor:pointer;font:900 20px "Noto Serif TC",serif;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.res>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section id="v-find" hidden><h2 data-en="Which years fit these dates?">哪些年合得上這些曆日？</h2>
+<p data-en="For undated inscriptions, slips and almanac fragments. Give what the text says about each day; the search tries every possible first year.">用於無絕對年代的銘文、簡牘與殘曆。把每條曆日的王年、月、月相、干支填進去，程式逐年試元年。</p>
+<div class="step" id="fx"></div><div class="cond" id="fc"></div>
+<div class="step"><button id="fa" data-en="Add a date">加一條</button><label class="small"><span data-en="Calendar">用曆</span> <select id="fk"></select></label><label class="small" id="fjl"><span data-en="First month">歲首</span> <select id="fj"></select></label><span data-en="First year between">元年在</span><input id="f0" aria-label="起"><span>–</span><input id="f1" aria-label="止"><label class="small"><span data-en="Allow">容差</span> <select id="ft"><option value="0">0</option><option value="1">±1</option><option value="2">±2</option></select></label><button id="fg" data-en="Search">檢索</button></div><div id="fr"></div></section>
+
+<style>
+.cmp{font-size:15px;min-width:560px;width:100%}.cmp th,.cmp td{border:1px solid var(--line);padding:5px 9px;text-align:center;white-space:nowrap}.cmp th{font-weight:600}.cmp .gz{font-size:17px}.cmp td.o{background:var(--diff)}.cmp td.lp{color:var(--red)}
+</style>
+<section id="v-compare" hidden><div class="yh"><div><h2 data-en="One year, many calendars">同一年，各家怎麼排</h2><div class="dim" id="cs"></div></div><div class="step"><button id="cp" aria-label="前一年">‹</button><input id="ci" aria-label="公元年"><button id="cn" aria-label="後一年">›</button></div></div><div class="chips" id="cc"></div><div class="scroll" id="ctab"></div><p class="key" data-en="Each row is one lunation. Shaded cells start on a different day from the actual sky; red marks a leap month.">每行是同一個朔望月。有底色的與實際天象的朔日不同；紅字是閏月。</p></section>
+
+<style>
+.bar{display:grid;grid-template-columns:190px minmax(0,1fr) 170px;gap:12px;align-items:center;padding:3px 0}.bar button{all:unset;cursor:pointer;font-weight:600}.bar button:hover{text-decoration:underline}.bar div{height:18px;background:var(--soft);position:relative}.bar div span{position:absolute;inset:0 auto 0 0;background:var(--band)}.bar div span.b{background:repeating-linear-gradient(135deg,var(--band) 0 5px,transparent 5px 8px)}.bar small{font-size:14px;color:var(--dim)}
+.err{list-style:none;padding:0;margin:0;border-top:2px solid var(--ink)}.err li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}.err button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.bar{grid-template-columns:108px minmax(0,1fr) 92px;gap:8px;font-size:14px}.err li{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section id="v-book" hidden><h2 id="bh"></h2><p id="bp1"></p><h3 data-en="How many printed months each calendar reproduces">每部曆法推得出書中多少個月</h3><p class="small dim" id="bp2"></p><div id="bars"></div><h3 id="eh"></h3><p id="ep"></p><div class="chips" id="ef"></div><ul class="err" id="el"></ul></section>
+<section id="v-about" hidden><div id="ab"></div></section>
+</main>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body></html>
